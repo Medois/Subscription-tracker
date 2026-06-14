@@ -1,0 +1,300 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Subscription Hub</title>
+    <style>
+        :root {
+            --bg-main: #06090f;         
+            --bg-sidebar: #0b0e14;      
+            --bg-card: #111622;         
+            --primary: #2563eb;         
+            --primary-hover: #1d4ed8;   
+            --accent: #a855f7;          
+            --success: #10b981;         
+            --danger: #dc2626;          
+            --warning: #f59e0b;         
+            --text-main: #ffffff;       
+            --text-muted: #8e98a8;       
+            --border: #1a2333;          
+            --input-bg: #070a10;        
+        }
+
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            background-color: var(--bg-main); 
+            margin: 0; padding: 0; 
+            color: var(--text-main); 
+            display: flex; height: 100vh; overflow: hidden;
+        }
+
+        .sidebar {
+            width: 250px; background-color: var(--bg-sidebar);
+            border-left: 1px solid var(--border); display: flex; flex-direction: column; 
+            padding: 25px 15px; box-sizing: border-box;
+        }
+
+        .sidebar-brand { font-size: 1.25rem; font-weight: 800; margin-bottom: 35px; color: var(--accent); display: flex; align-items: center; gap: 10px; }
+        .sidebar-menu { display: flex; flex-direction: column; gap: 8px; }
+
+        .nav-item {
+            width: 100%; background: transparent; border: none; color: var(--text-muted); 
+            padding: 12px 14px; border-radius: 6px; cursor: pointer; text-align: right; 
+            font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 15px;
+        }
+        .nav-item.active { background-color: var(--primary); color: #ffffff; }
+
+        .main-content { flex-grow: 1; padding: 40px; overflow-y: auto; }
+        .content-container { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 25px; }
+        .premium-box { background: var(--bg-card); padding: 30px; border-radius: 12px; border: 1px solid var(--border); }
+
+        h2 { margin-top: 0; margin-bottom: 20px; font-weight: 700; font-size: 1.35rem; }
+        
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+        .metric-card { background: var(--input-bg); padding: 22px; border-radius: 10px; border: 1px solid var(--border); }
+        .metric-value { font-size: 1.8rem; font-weight: 800; margin: 10px 0 5px 0; }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group.full-width { grid-column: span 2; }
+        label { margin-bottom: 8px; font-weight: 600; color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; }
+        
+        input, select { 
+            width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 6px; 
+            box-sizing: border-box; background-color: var(--input-bg); color: var(--text-main); font-size: 0.9rem; 
+        }
+
+        table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+        th, td { padding: 14px 16px; text-align: right; }
+        th { background-color: #0b0f17; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; font-weight: 700; border-bottom: 1px solid var(--border); }
+        td { background-color: var(--input-bg); border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        
+        .badge { padding: 4px 10px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
+        .badge-danger { background: rgba(220, 38, 38, 0.2); color: #f87171; border: 1px solid var(--danger); }
+        .badge-success { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+
+        .save-btn { background-color: var(--primary); color: white; border: none; padding: 14px; border-radius: 6px; cursor: pointer; font-weight: 700; width: 100%; margin-top: 15px; }
+        .save-btn:hover { background-color: var(--primary-hover); }
+        .delete-btn { background: transparent; border: none; cursor: pointer; color: var(--text-muted); }
+        .delete-btn:hover { color: var(--danger); }
+
+        /* AI Advisor Box Style */
+        .advisor-box { background: rgba(168, 85, 247, 0.1); border: 1px dashed var(--accent); padding: 20px; border-radius: 10px; margin-top: 10px; }
+        .advisor-title { display: flex; align-items: center; gap: 8px; color: var(--accent); font-weight: 700; font-size: 1rem; margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">🚀 <span>مركز التحكم بالاشتراكات</span></div>
+        <div class="sidebar-menu">
+            <button class="nav-item active">📋 <span>لوحة الإدارة الذكية</span></button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="content-container">
+            
+            <div class="premium-box">
+                <h2>إحصائيات الميزانية الحالية</h2>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <span style="color:var(--text-muted); font-size:0.8rem;">الالتزام الشهري الإجمالي</span>
+                        <div id="metric-total" class="metric-value" style="color: var(--danger);">$0.00</div>
+                    </div>
+                    <div class="metric-card">
+                        <span style="color:var(--text-muted); font-size:0.8rem;">حصتك الشخصية (بعد التقسيم)</span>
+                        <div id="metric-personal" class="metric-value" style="color: var(--success);">$0.00</div>
+                    </div>
+                    <div class="metric-card">
+                        <span style="color:var(--text-muted); font-size:0.8rem;">الخدمات النشطة</span>
+                        <div id="metric-count" class="metric-value">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="premium-box">
+                <h2>الاشتراكات والخدمات المتابعة</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>اسم الخدمة</th>
+                            <th>نوع الاشتراك</th>
+                            <th>التكلفة الكلية</th>
+                            <th>تاريخ التجديد</th>
+                            <th>حالة التنبيه</th>
+                            <th>حذف</th>
+                        </tr>
+                    </thead>
+                    <tbody id="subs-table-body"></tbody>
+                </table>
+            </div>
+
+            <div class="premium-box">
+                <h2>إضافة ترخيص أو اشتراك جديد</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>اسم الخدمة (مثال: Spotify, Netflix, النادي الرياضي)</label>
+                        <input type="text" id="assetName" placeholder="أدخل اسم الخدمة الحالي...">
+                    </div>
+                    <div class="form-group">
+                        <label>نوع الاشتراك</label>
+                        <select id="assetCategory">
+                            <option value="ترفيه وبث">منصات الترفيه والبث</option>
+                            <option value="ألعاب">ألعاب وأنظمة تفاعلية</option>
+                            <option value="تعليم وتطوير">تعليم وتطوير مهارات</option>
+                            <option value="أخرى">مصاريف تشغيلية أخرى</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>سعر الفاتورة الشهري ($)</label>
+                        <input type="number" id="assetPrice" step="0.01" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label>عدد الأشخاص المشتركين في الحساب (لتقسيم الفاتورة)</label>
+                        <input type="number" id="assetSplit" value="1" min="1">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>تاريخ تجديد الاشتراك القادم</label>
+                        <input type="date" id="assetDate">
+                    </div>
+                </div>
+                <button class="save-btn" onclick="addAsset()">حفظ وإضافة الأصل إلى المحفظة</button>
+            </div>
+
+            <div class="advisor-box">
+                <div class="advisor-title">💡 مستشار الميزانية الذكي (AI Insight)</div>
+                <p id="ai-tip" style="margin: 0; font-size: 0.9rem; color: var(--text-muted);">قم بإضافة اشتراكاتك لتفعيل محرك النصائح الذكية وتحليل التكاليف.</p>
+            </div>
+
+        </div>
+    </div>
+
+<script>
+    const API_URL = "/api/subscriptions";
+    let assets = [];
+
+    async function loadSubscriptions() {
+        try {
+            const response = await fetch(API_URL);
+            assets = await response.json();
+            renderTable();
+        } catch (e) {
+            document.getElementById("subs-table-body").innerHTML = `<tr><td colspan="6" style="color:var(--danger); text-align:center; font-weight:700; padding:20px;">بوابة البيانات غير متصلة. تأكد من تشغيل السيرفر.</td></tr>`;
+        }
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById("subs-table-body");
+        tbody.innerHTML = "";
+        
+        let totalCost = 0;
+        let personalCost = 0;
+        const today = new Date();
+
+        if (assets.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:20px;">لا توجد اشتراكات مسجلة حالياً.</td></tr>`;
+            updateMetrics(0, 0, 0);
+            return;
+        }
+
+        assets.forEach(sub => {
+            totalCost += sub.price;
+            
+            // Extract the split value from backend field mapping dynamically
+            // (We hijack the status field to cleanly hold category, name as name, price as price)
+            let parsedSplit = 1;
+            if (sub.name.includes(" (مشترك مع ")) {
+                const match = sub.name.match(/\(مشترك مع (\d+)\)/);
+                if (match) parsedSplit = parseInt(match[1]);
+            }
+            
+            let currentPersonal = sub.price / parsedSplit;
+            personalCost += currentPersonal;
+
+            // Date Warning logic (Free trial or Renewal sentinel)
+            let warningBadge = `<span class="badge badge-success">آمن</span>`;
+            if (sub.date) {
+                const renewDate = new Date(sub.date);
+                const timeDiff = renewDate.getTime() - today.getTime();
+                const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
+                
+                if (daysDiff <= 3 && daysDiff >= 0) {
+                    warningBadge = `<span class="badge badge-danger">⚠️ إلغاء قبل أو الدفع خلال ${daysDiff} أيام</span>`;
+                } else if (daysDiff < 0) {
+                    warningBadge = `<span class="badge badge-danger">منتهي/تم التجديد</span>`;
+                }
+            }
+
+            tbody.innerHTML += `
+                <tr>
+                    <td style="font-weight:700;">${sub.name.split(" (")[0]}</td>
+                    <td>${sub.status || 'عام'}</td>
+                    <td style="font-weight:800;">$${sub.price.toFixed(2)} ${parsedSplit > 1 ? `<small style="color:var(--text-muted); font-weight:normal;">(قسمة ${parsedSplit})</small>` : ''}</td>
+                    <td style="color:var(--text-muted); font-weight:600;">${sub.date || 'غير محدد'}</td>
+                    <td>${warningBadge}</td>
+                    <td><button class="delete-btn" onclick="deleteSubscription(${sub.id})">🗑️</button></td>
+                </tr>
+            `;
+        });
+
+        updateMetrics(totalCost, personalCost, assets.length);
+    }
+
+    function updateMetrics(total, personal, count) {
+        document.getElementById("metric-total").innerText = `$${total.toFixed(2)}`;
+        document.getElementById("metric-personal").innerText = `$${personal.toFixed(2)}`;
+        document.getElementById("metric-count").innerText = count;
+
+        // Dynamic Smart Advice Engine
+        const tipElement = document.getElementById("ai-tip");
+        if (count === 0) {
+            tipElement.innerText = "قم بإضافة اشتراكاتك لتفعيل محرك النصائح الذكية وتحليل التكاليف.";
+        } else if (personal > 50) {
+            tipElement.innerText = "⚠️ تنبيه مالي: اشتراكاتك الشخصية تتجاوز الـ 50$ شهرياً. نقترح مراجعة المنصات الترفيهية المتداخلة وإلغاء غير المستخدم منها فوراً لتوفير المال.";
+        } else {
+            tipElement.innerText = "💡 تقرير ذكي: توزيع الميزانية ممتاز، وميزة تقسيم الفواتير ساهمت في خفض التزاماتك بنسبة ممتازة. واصل مراقبة تواريخ تجديد الخدمات.";
+        }
+    }
+
+    async function addAsset() {
+        const nameInput = document.getElementById("assetName").value.trim();
+        const category = document.getElementById("assetCategory").value;
+        const price = parseFloat(document.getElementById("assetPrice").value);
+        const split = parseInt(document.getElementById("assetSplit").value) || 1;
+        const date = document.getElementById("assetDate").value;
+
+        if (!nameInput || isNaN(price) || !date) { 
+            alert("خطأ: يرجى إدخال البيانات بشكل صحيح وكتابة تاريخ تجديد حقيقي."); 
+            return; 
+        }
+
+        // Embed the shared group size metadata directly inside the name field string safely
+        const finalName = split > 1 ? `${nameInput} (مشترك مع ${split})` : nameInput;
+
+        await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: finalName, price: price, date: date, status: category })
+        });
+        
+        document.getElementById("assetName").value = "";
+        document.getElementById("assetPrice").value = "";
+        document.getElementById("assetSplit").value = "1";
+        document.getElementById("assetDate").value = "";
+        loadSubscriptions();
+    }
+
+    async function deleteSubscription(id) {
+        if (!confirm("هل متأكد من رغبتك في إزالة هذا الاشتراك نهائياً من سجلات المتابعة؟")) return;
+        await fetch(`${API_URL}?id=${id}`, { method: "DELETE" });
+        loadSubscriptions();
+    }
+
+    window.onload = function() {
+        loadSubscriptions();
+    };
+</script>
+</body>
+</html>
